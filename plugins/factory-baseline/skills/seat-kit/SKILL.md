@@ -9,7 +9,7 @@ Available as `/factory-baseline:seat-kit`. Detects which language kits a
 repo needs and seats both halves: repo-side gates (scripts, configs, CI)
 and agent-side skills/rules (the kit plugin).
 
-Kits live in `Dahhrk/devin-factory-plugins` under `plugins/<lang>-kit`
+Kits live in `GroepOnline/devin-factory-plugins` under `plugins/<lang>-kit`
 (mirror of plug-factory). Each carries `skills/`, `rules/`, `scripts/`,
 `templates/`.
 
@@ -20,7 +20,7 @@ Kits live in `Dahhrk/devin-factory-plugins` under `plugins/<lang>-kit`
    from `kits.json` at the root of the devin-factory-plugins checkout -
    the same source the vendor step pulls kit files from; if it is not
    cloned:
-   `gh repo clone Dahhrk/devin-factory-plugins ~/Projects/devin-factory-plugins`.
+   `mkdir -p ~/Code/GroepOnline/devin-factory-plugins && gh repo clone GroepOnline/devin-factory-plugins ~/Code/GroepOnline/devin-factory-plugins/repo`.
    `language`/`tooling` kits auto-match; `framework` kits
    (react/vite/tailwind/astro) are reported as suggestions only -
    extension alone cannot prove the framework. `.yml/.yaml`, `.json`,
@@ -37,7 +37,7 @@ Kits live in `Dahhrk/devin-factory-plugins` under `plugins/<lang>-kit`
      on Windows checkouts) — the attribution gate fails on lost exec bits.
 4. **Install the agent side.** `devin plugins install <kit>` — a local
    checkout path (`./plugins/lua-kit`) or the git-subdir spec
-   (`https://github.com/Dahhrk/devin-factory-plugins#plugins/lua-kit`).
+   (`https://github.com/GroepOnline/devin-factory-plugins#plugins/lua-kit`).
    Cloud sessions get kits only from the org manifest (org-wide, admin
    action) — surface it as a suggestion, do not treat local install as
    sufficient for cloud.
