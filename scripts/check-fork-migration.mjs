@@ -23,6 +23,12 @@ assert.match(sync, /entryMatchesSource/, 'lock entries must be matched to their 
 assert.match(sync, /if \(!entryMatchesSource\(entry\)\) continue;/, 'unknown or cross-fork lock entries must be left unchanged');
 assert.match(sync, /Code.*GroepOnline/, 'sync must probe the GroepOnline checkout layout');
 
+for (const workflow of ['.github/workflows/factory-gate.yml', '.github/workflows/validate.yml']) {
+  const text = readFileSync(workflow, 'utf8');
+  assert.doesNotMatch(text, /actions\/checkout@v/, `${workflow} must not use a mutable checkout ref`);
+  assert.match(text, /actions\/checkout@[0-9a-f]{40}/, `${workflow} must pin checkout to a full commit`);
+}
+
 const hooks = JSON.parse(readFileSync('plugins/factory-baseline/hooks.json', 'utf8')).SessionStart[0].hooks[0].command;
 assert.match(
   hooks,
