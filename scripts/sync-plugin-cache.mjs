@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptRepo = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repo = process.env.DEVIN_FACTORY_REPO || scriptRepo;
+const repo = scriptRepo;
 const pluginsDir = join(homedir(), "AppData", "Roaming", "devin", "cli", "plugins");
 const cacheRoot = join(pluginsDir, "cache");
 const lockPath = join(pluginsDir, "lock.json");
@@ -41,14 +41,13 @@ const sha = execSync("git rev-parse HEAD", { cwd: repo, encoding: "utf8" }).trim
 
 const versionOf = (dir) => JSON.parse(readFileSync(manifestOf(dir), "utf8")).version;
 
-const cacheSources = [
-	"github.com_GroepOnline_devin-factory-plugins",
-	"github.com_Dahhrk_devin-factory-plugins",
-];
-const cacheDirs = readdirSync(cacheRoot).filter((d) => cacheSources.some((prefix) => d.startsWith(prefix)));
+const rootManifest = JSON.parse(readFileSync(manifestOf(repo), "utf8"));
+const cacheSource = JSON.stringify(rootManifest).includes("github.com/GroepOnline/devin-factory-plugins")
+	? "github.com_GroepOnline_devin-factory-plugins"
+	: "github.com_Dahhrk_devin-factory-plugins";
+const cacheDirs = readdirSync(cacheRoot).filter((d) => d.startsWith(cacheSource));
 const rootDir = (d) => !d.includes("_plugins_");
-const pluginDir = (name) => (d) =>
-	cacheSources.some((prefix) => d.startsWith(`${prefix}_plugins_${name}`));
+const pluginDir = (name) => (d) => d.startsWith(`${cacheSource}_plugins_${name}`);
 
 const mirror = (srcDir, match) => {
 	const version = versionOf(srcDir);
