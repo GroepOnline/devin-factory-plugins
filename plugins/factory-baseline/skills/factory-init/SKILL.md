@@ -14,15 +14,17 @@ packs and the kitchen before touching the repo.
 
 0. **Self-provision the lane.** `devin plugins list`: if
    `dark-factory-pack` is absent, `devin plugins install -y
-   Dahhrk/devin-factory-plugins`. `gh auth status`: if there is no account
-   with access to the private `Dahhrk` org, stop and say so — auth is the
+   GroepOnline/devin-factory-plugins`. `gh auth status`: if there is no account
+   with access to the ChefGroep fork, stop and say so — auth is the
    human's job, do not improvise credentials. In cloud sessions the org
    required-plugins entry governs instead; a local install there is a
    no-op if plugins are already required.
 
-1. **Locate the kitchen.** Try `%USERPROFILE%\Projects\dark-factory`, then
-   `$DARK_FACTORY_REPO`. If absent:
-   `gh repo clone Dahhrk/dark-factory ~/Projects/dark-factory`.
+1. **Locate the kitchen.** Try `$DARK_FACTORY_REPO`,
+   `~/Code/GroepOnline/dark-factory/repo`, then
+   `%USERPROFILE%\Projects\dark-factory` and `~/Projects/dark-factory` for
+   legacy checkouts. If absent:
+   `mkdir -p ~/Code/GroepOnline/dark-factory && gh repo clone GroepOnline/dark-factory ~/Code/GroepOnline/dark-factory/repo`.
 
 2. **Check for existing files the installer force-overwrites** —
    `AGENTS.md`, `BUGBOT.md`, `PRIVATE.md`. If any exist, read them first;
@@ -30,9 +32,12 @@ packs and the kitchen before touching the repo.
    dropped (or keep the repo's version and skip the template for that
    file). Never silently clobber.
 
-3. **Run the installer:**
+3. **Run the installer.** On Linux/macOS:
+   `<kitchen>/templates/product-bootstrap/install.sh --target-repo <repo>`
+   On Windows:
    `powershell -File <kitchen>/templates/product-bootstrap/install.ps1 -TargetRepo <repo>`
-   Add `-WithDesignSkills` only for UI products, `-WithAntiSlop` likewise.
+   Add `--with-design-skills` / `-WithDesignSkills` only for UI products,
+   `--with-anti-slop` / `-WithAntiSlop` likewise.
 
 4. **Prune what doesn't apply.** Non-web/non-UI repos (Lua, C++, services):
    delete `.cursor/rules/anti-ai-ui.mdc` and `scripts/check-anti-ai-ui.mjs` —

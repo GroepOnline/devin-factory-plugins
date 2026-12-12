@@ -27,7 +27,7 @@ Skills resolve as `/<plugin>:<skill>`, e.g. `/cursor-team-kit:deslop`,
 CLI / Desktop:
 
 ```bash
-devin plugins install Dahhrk/devin-factory-plugins
+devin plugins install GroepOnline/devin-factory-plugins
 devin plugins list
 ```
 
@@ -43,7 +43,7 @@ Cloud sessions — an admin adds one required entry under
 ```json
 {
   "requiredPlugins": [
-    { "source": "github", "repo": "Dahhrk/devin-factory-plugins" }
+    { "source": "github", "repo": "GroepOnline/devin-factory-plugins" }
   ]
 }
 ```
