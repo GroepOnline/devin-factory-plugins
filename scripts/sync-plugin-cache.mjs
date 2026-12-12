@@ -42,12 +42,26 @@ const sha = execSync("git rev-parse HEAD", { cwd: repo, encoding: "utf8" }).trim
 const versionOf = (dir) => JSON.parse(readFileSync(manifestOf(dir), "utf8")).version;
 
 const rootManifest = JSON.parse(readFileSync(manifestOf(repo), "utf8"));
-const cacheSource = JSON.stringify(rootManifest).includes("github.com/GroepOnline/devin-factory-plugins")
-	? "github.com_GroepOnline_devin-factory-plugins"
-	: "github.com_Dahhrk_devin-factory-plugins";
-const cacheDirs = readdirSync(cacheRoot).filter((d) => d.startsWith(cacheSource));
+const groepOnlineUrl = "github.com/GroepOnline/devin-factory-plugins";
+const dahhrkUrl = "github.com/Dahhrk/devin-factory-plugins";
+const groepOnlineCache = "github.com_GroepOnline_devin-factory-plugins";
+const dahhrkCache = "github.com_Dahhrk_devin-factory-plugins";
+const usesGroepOnline = JSON.stringify(rootManifest).includes(groepOnlineUrl);
+const cacheSource = usesGroepOnline ? groepOnlineCache : dahhrkCache;
+const otherCacheSource = usesGroepOnline ? dahhrkCache : groepOnlineCache;
+const sourceUrl = usesGroepOnline ? groepOnlineUrl : dahhrkUrl;
+const otherSourceUrl = usesGroepOnline ? dahhrkUrl : groepOnlineUrl;
+const allCacheDirs = readdirSync(cacheRoot);
+const cacheDirs = allCacheDirs.filter((d) => d.startsWith(cacheSource));
+const hasOtherCache = allCacheDirs.some((d) => d.startsWith(otherCacheSource));
 const rootDir = (d) => !d.includes("_plugins_");
 const pluginDir = (name) => (d) => d.startsWith(`${cacheSource}_plugins_${name}`);
+const entryMatchesSource = (entry) => {
+	const identity = JSON.stringify(entry);
+	if (identity.includes(sourceUrl) || identity.includes(cacheSource)) return true;
+	if (identity.includes(otherSourceUrl) || identity.includes(otherCacheSource)) return false;
+	return !hasOtherCache;
+};
 
 const mirror = (srcDir, match) => {
 	const version = versionOf(srcDir);
@@ -70,6 +84,7 @@ for (const name of readdirSync(join(repo, "plugins"))) {
 if (existsSync(lockPath)) {
 	const lock = JSON.parse(readFileSync(lockPath, "utf8"));
 	for (const entry of lock.resolved || []) {
+		if (!entryMatchesSource(entry)) continue;
 		if (versions[entry.name]) {
 			entry.version_dir = versions[entry.name];
 			entry.resolved.sha = sha;
