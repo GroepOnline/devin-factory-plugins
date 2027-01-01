@@ -72,6 +72,12 @@ CI runs `validate-plugins` on every PR. After mirroring kits from plug-factory,
 run `export-devin-plugin-manifests.mjs --assert` so every kit has
 `plugins/<kit>/.devin-plugin/plugin.json` (Cursor-only trees are a defect).
 
+Run `gradle clean build` from the repository root with JDK 17 and Gradle 9
+to compile the Java and Kotlin examples for CodeQL. The root build compiles
+each fixture in isolation. It prepares template filenames and one missing
+import under `build/examples` and leaves the published kits untouched.
+The sample build scripts are fixture data and never run.
+
 ## Twin drift checks
 
 `scripts/drift-check.mjs` compares the packs here against the Cursor pack

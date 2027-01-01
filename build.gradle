@@ -1,0 +1,47 @@
+// Give CodeQL's JVM autobuilder a root build without running sample build scripts.
+plugins {
+    id 'java'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.21'
+}
+
+repositories { mavenCentral() }
+
+// Each probe intentionally reuses demo.Ok or ok(). Compile probes separately.
+['java', 'kotlin'].each { language ->
+    file("plugins/${language}-kit/testdata").eachDir { dir ->
+        if (language == 'kotlin' && dir.name == 'bad') return
+        def name = language + '_' + dir.name.replace('-', '_')
+        def fixture = sourceSets.create(name)
+        fixture[language].srcDir(dir)
+        if (language == 'kotlin') fixture.kotlin.include('**/*.kt')
+        if (language == 'java') {
+            dependencies.add(fixture.compileOnlyConfigurationName, 'org.jspecify:jspecify:1.0.0')
+        }
+        tasks.named('classes') { dependsOn fixture.classesTaskName }
+    }
+}
+
+// Java templates use descriptive filenames. The Kotlin negative probe omits
+// its coroutine import. Prepare compiler inputs without changing published kits.
+def examples = tasks.register('prepareExamples', Sync) {
+    into layout.buildDirectory.dir('examples')
+    from('plugins/java-kit/templates') {
+        include '*.java'
+        rename { name ->
+            def source = file("plugins/java-kit/templates/$name").text
+            def match = source =~ /public final class (\w+)/
+            return match[0][1] + '.java'
+        }
+    }
+    from('plugins/kotlin-kit/testdata/bad') { include '*.kt' }
+    doLast {
+        def probe = new File(destinationDir, 'Smell.kt')
+        probe.text = 'import kotlinx.coroutines.runBlocking\n' + file('plugins/kotlin-kit/testdata/bad/Smell.kt').text
+    }
+}
+sourceSets.main.java.srcDir(examples)
+sourceSets.main.kotlin.srcDir(examples)
+sourceSets.main.kotlin.srcDir('plugins/kotlin-kit/templates')
+dependencies {
+    compileOnly 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2'
+}
